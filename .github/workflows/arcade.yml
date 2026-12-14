@@ -25,6 +25,9 @@ jobs:
       # Live Hack The Box banner from HTB's public profile API (no token needed).
       # Keeps the last good banner if HTB can't be reached.
       - name: HTB banner
+        env:
+          # HTB only shows country rank behind a login; edit here (or set the repo variable) when it changes
+          HTB_COUNTRY_RANK: ${{ vars.HTB_COUNTRY_RANK || '1' }}
         run: |
           pip install --quiet pillow numpy
           mkdir -p dist

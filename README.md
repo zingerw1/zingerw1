@@ -1,7 +1,7 @@
 <div align="center">
 
 <a href="https://kagisosec.com/">
-  <img src="https://readme-typing-svg.demolab.com?font=Silkscreen&size=18&duration=2800&pause=900&color=FF0000&center=true&vCenter=true&width=640&lines=Penetration+Tester;Active+Directory+%26+Web+Exploitation;Software+Engineer;Writing+at+kagisosec.com" alt="Penetration Tester, Software Engineer, writing at kagisosec.com" />
+  <img src="https://raw.githubusercontent.com/zingerw1/zingerw1/main/assets/tagline.svg" alt="Penetration Tester, Software Engineer, writing at kagisosec.com" width="640" />
 </a>
 
 <br/><br/>

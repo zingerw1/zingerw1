@@ -15,6 +15,8 @@ If HTB can't be reached, the previously published banner is kept.
 Needs: pillow, numpy.
 """
 import json
+import math
+import os
 import random
 import sys
 import urllib.request
@@ -55,6 +57,9 @@ def collect(uid):
     return {
         "name": p["name"],
         "ranking": p.get("ranking"),
+        "country": p.get("country_name"),
+        # HTB only exposes country rank behind a login, so it is a setting (repo variable HTB_COUNTRY_RANK)
+        "country_rank": os.environ.get("HTB_COUNTRY_RANK") or None,
         "machines": [mac["machine_owns"]["solved"], mac["machine_owns"]["total"]],
         "challenges": [chal["challenge_owns"]["solved"], chal["challenge_owns"]["total"]],
         "sherlocks": [sher["challenge_owns"]["solved"], sher["challenge_owns"]["total"]],
@@ -273,16 +278,42 @@ def hackthebox_badge(cv):
     shadowed_paste(cv, st, 108, 8, (4, 6, 4, 110))
 
 
-def caption(cv, cx):
-    """HTB badge top-left, and a 'GLOBAL RANK' paper tag stuck under the rank number (centred on cx)."""
-    hackthebox_badge(cv)
-    s, f, track, pad = "GLOBAL RANK", font("cour", 24), 5, (20, 8)
-    w, h = int(tw(s, f, track) + pad[0] * 2), 24 + pad[1] * 2
+def tag(cv, s, cx, y, size=24):
+    """Paper tag stuck under a number, centred on cx."""
+    f, track, pad = font("cour", size), 5, (20, 8)
+    w, h = int(tw(s, f, track) + pad[0] * 2), size + pad[1] * 2
     t = Image.new("RGBA", (w, h), CREAM + (255,))
-    draw_text(ImageDraw.Draw(t), (pad[0], h - pad[1] - 24 * 0.22), s, f, INK, track)
+    draw_text(ImageDraw.Draw(t), (pad[0], h - pad[1] - size * 0.22), s, f, INK, track)
     t.putalpha(rough_mask(t.getchannel("A"), 1.2, 7))
     t = t.rotate(-1.5, Image.BICUBIC, expand=True)
-    shadowed_paste(cv, t, int(cx - t.width / 2), 507, (4, 6, 4, 110))
+    shadowed_paste(cv, t, int(cx - t.width / 2), y, (4, 6, 4, 110))
+
+
+RANK_CX = 855   # centre of the free zone between the swan block and the stat rows
+
+
+def starburst(cv, cx=RANK_CX, cy=365, n=22):
+    """Flat yellow printed starburst that sits behind the rank number (drawn before the other pieces)."""
+    pts = []
+    for i in range(n * 2):
+        r = 235 if i % 2 == 0 else 165
+        a = math.pi * i / n - math.pi / 2 + 0.05
+        pts.append((r * 1.25 * math.cos(a) + 400, r * 0.95 * math.sin(a) + 280))
+    layer = Image.new("RGBA", (800, 560), (0, 0, 0, 0))
+    ImageDraw.Draw(layer).polygon(pts, fill=YELLOW)
+    layer.putalpha(rough_mask(layer.getchannel("A"), 1.5, 4))
+    cv.alpha_composite(layer, (int(cx - 400), int(cy - 280)))
+
+
+def rank_block(cv, d):
+    """One big rank: country rank when it is known, otherwise the global rank, centred on the starburst."""
+    cr, country = d.get("country_rank"), (d.get("country") or "").upper()
+    num, label = (str(cr), f"{country} RANK") if cr and country else (str(d["ranking"]) if d.get("ranking") else "?", "GLOBAL RANK")
+    size, maxw = 310, 400
+    f = font("anton", size)
+    width = min(f.getlength("#") + size * 0.03 + tw(num, f), maxw)
+    cx = big_number(cv, num, RANK_CX - width / 2, 474, size, maxw)
+    tag(cv, label, cx, 488, 34)   # large enough to read, and clear of the bottom edge
 
 
 def label(cv, x, y, s, size, col, track=4):
@@ -368,17 +399,18 @@ def stat_rows(cv, rows, x, y, gap, maxw, size=40):
 def render(d):
     cv = Image.new("RGBA", (W, H), NEWS + (255,))
     newsprint(cv)
+    starburst(cv)
     ImageDraw.Draw(cv).rectangle([110, 104, 420, 504], fill=RED)       # red block behind the swan
     place(cv, sprite("swan"), 250, 296, -2, w=330, shadow=False)
     place(cv, sprite("elemnt"), 1130, 100, -10, h=190, shadow=False)
-    num_cx = big_number(cv, d["ranking"], NUM_X, NUM_BASE, NUM_SIZE, NUM_MAXW)
     place(cv, sprite("orange"), 1430, 112, 3, w=380, outline=5)
     place(cv, sprite("bats"), 1880, 285, 3, h=530, outline=4, ocolor=CREAM, sh=(10, 14, 14, 160))
     rows = [(str(d[k][0]), w, f"/ {d[k][1]}") for k, w in
             (("machines", "MACHINES"), ("challenges", "CHALLENGES"), ("sherlocks", "SHERLOCKS"))]
     stat_rows(cv, rows, ROW_X, ROW_Y, ROW_GAP, ROW_MAXW)
     name_stickers(cv, d["name"])
-    caption(cv, num_cx)
+    rank_block(cv, d)
+    hackthebox_badge(cv)
     return grain(cv, 14)
 
 

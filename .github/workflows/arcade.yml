@@ -30,10 +30,12 @@ jobs:
           mkdir -p dist
           python3 scripts/htb_banner.py 1969044 dist https://raw.githubusercontent.com/${{ github.repository }}/output
 
-      # Animated tagline, link buttons, streak pages and contribution graph.
-      # Contribution data comes from GitHub's public calendar (no token needed).
-      - name: README art
-        run: python3 scripts/readme_art.py ${{ github.repository_owner }} dist https://raw.githubusercontent.com/${{ github.repository }}/output
+      # Pac-Man eating the contribution graph
+      - uses: abozanona/pacman-contribution-graph@main
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          games: "pacman"
+          player_style: aggressive
 
       # Publish everything in dist/ to the output branch
       - uses: crazy-max/ghaction-github-pages@v4

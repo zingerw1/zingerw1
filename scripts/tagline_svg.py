@@ -18,7 +18,6 @@ from PIL import ImageFont
 
 LINES = [
     "Penetration Tester",
-    "Active Directory & Web Exploitation",
     "Software Engineer",
     "Writing at kagisosec.com",
 ]

@@ -17,6 +17,7 @@ from fontTools.ttLib import TTFont
 from PIL import ImageFont
 
 LINES = [
+    "yo.",
     "Penetration Tester",
     "Software Engineer",
     "Writing at kagisosec.com",

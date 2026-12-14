@@ -18,11 +18,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Live Hack The Box badge from HTB's public profile API (no token needed)
-      - name: HTB badge
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Live Hack The Box banner from HTB's public profile API (no token needed).
+      # Keeps the last good banner if HTB can't be reached.
+      - name: HTB banner
         run: |
+          pip install --quiet pillow numpy
           mkdir -p dist
-          python3 scripts/htb_card.py 1969044 dist https://raw.githubusercontent.com/${{ github.repository }}/output
+          python3 scripts/htb_banner.py 1969044 dist https://raw.githubusercontent.com/${{ github.repository }}/output
 
       # Pac-Man eating the contribution graph
       - uses: abozanona/pacman-contribution-graph@main

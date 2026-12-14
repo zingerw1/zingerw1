@@ -13,11 +13,7 @@
 <br/><br/>
 
 <a href="https://app.hackthebox.com/public/users/1969044">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/zingerw1/zingerw1/output/htb-badge-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/zingerw1/zingerw1/output/htb-badge-light.svg" />
-    <img src="https://raw.githubusercontent.com/zingerw1/zingerw1/output/htb-badge-dark.svg" width="680" alt="Hack The Box: zingerwinger, global rank 863" />
-  </picture>
+  <img src="https://raw.githubusercontent.com/zingerw1/zingerw1/output/htb-banner.jpg" width="100%" alt="Hack The Box: zingerwinger, global rank, machines, challenges and sherlocks solved" />
 </a>
 
 <br/><br/>

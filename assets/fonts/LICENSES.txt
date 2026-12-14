@@ -1,0 +1,4 @@
+Fonts used by scripts/htb_banner.py (all open licence, redistribution allowed):
+  Anton-Regular.ttf            SIL Open Font License 1.1
+  CourierPrime-Bold.ttf        SIL Open Font License 1.1
+  PermanentMarker-Regular.ttf  Apache License 2.0

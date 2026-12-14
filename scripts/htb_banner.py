@@ -35,7 +35,7 @@ RED, BLUE, YELLOW, PINK, CREAM = (226, 59, 46), (44, 90, 166), (241, 213, 70), (
 MUTED = (90, 86, 74)
 
 NUM_X, NUM_BASE, NUM_SIZE, NUM_MAXW = 510, 505, 330, 690   # rank block
-ROW_X, ROW_Y, ROW_GAP, ROW_MAXW = 1240, 234, 84, 620        # stat rows
+ROW_X, ROW_Y, ROW_GAP, ROW_MAXW = 1210, 218, 104, 730       # stat rows
 NAME_X, NAME_MAXROW = 520, 530                              # username stickers
 
 
@@ -321,9 +321,9 @@ def big_number(cv, rank, x, base, size, maxw):
 def _row_tiles(r, num, word, size):
     """Ransom-note tiles for '<num> <WORD>'. Styling is seeded per (row, position, char)."""
     bgs = [(CREAM, INK), (RED, CREAM), (BLUE, CREAM), (YELLOW, INK), (PINK, INK), ((252, 252, 248), RED)]
-    fonts = [font("anton", size * 1.05), font("cour", size), font("marker", size * 0.95)]
     out = []
-    for pi, (part, big) in enumerate(((num, 1.25), (word, 1.0))):
+    for pi, (part, big) in enumerate(((num, 1.75), (word, 1.0))):
+        fonts = [font("anton", size * big * 1.05), font("cour", size * big), font("marker", size * big * 0.95)]
         for ci, ch in enumerate(part):
             g = random.Random(_seed(r, pi, ci, ch))
             bg, fg = bgs[g.randrange(len(bgs))]
@@ -342,7 +342,7 @@ def _row_tiles(r, num, word, size):
 
 def stat_rows(cv, rows, x, y, gap, maxw, size=40):
     for r, (num, word, tot) in enumerate(rows):
-        ftot = font("cour", 30)
+        ftot = font("cour", 28)
         s = size
         for _ in range(4):  # shrink until the row (tiles + total tag) fits
             tiles = _row_tiles(r, num, word, int(s))
@@ -351,12 +351,13 @@ def stat_rows(cv, rows, x, y, gap, maxw, size=40):
                 break
             s *= maxw / width * 0.98
         cx = x + (r % 2) * 20
+        mh = max(t.height for t, _, _ in tiles if t)
         for t, jit, pad in tiles:
-            if t:
-                shadowed_paste(cv, t, cx, y + r * gap + jit, (3, 5, 3, 100))
+            if t:  # centre every tile on the row so the big numbers and the words share a middle line
+                shadowed_paste(cv, t, cx, y + r * gap + (mh - t.height) // 2 + jit, (3, 5, 3, 100))
                 cx += t.width
             cx += pad
-        tx, ty = cx + 4, y + r * gap + int(s) + 6
+        tx, ty = cx + 4, y + r * gap + mh // 2 + 14
         d = ImageDraw.Draw(cv)
         d.rectangle([tx - 6, ty - 28, tx + ftot.getlength(tot) + 8, ty + 8], fill=CREAM)
         d.text((tx, ty), tot, font=ftot, fill=INK, anchor="ls")

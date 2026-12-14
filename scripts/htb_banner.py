@@ -14,7 +14,6 @@ one run to the next, so only what actually changed will visibly change.
 If HTB can't be reached, the previously published banner is kept.
 Needs: pillow, numpy.
 """
-import datetime
 import json
 import random
 import sys
@@ -246,12 +245,44 @@ def name_stickers(cv, name):
         # a space (or nothing) between words is simply absent; sticker-bomb overlaps anyway
 
 
-def caption(cv):
-    s = "HACK THE BOX / GLOBAL RANK"
-    f = font("cour", 19)
-    d = ImageDraw.Draw(cv)
-    d.rectangle([108, 512, 108 + f.getlength(s) + 4 * len(s) + 16, 544], fill=(250, 246, 236))
-    draw_text(d, (118, 535), s, f, MUTED, 4)
+LIME = (159, 239, 0)
+
+
+def _cube(s):
+    """Small hand-drawn isometric cube (original glyph, not the HTB logo)."""
+    im = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    c = s / 2
+    for p in ([(c, s * .06), (s * .92, s * .28), (c, s * .5), (s * .08, s * .28)],
+              [(s * .08, s * .34), (c - 3, s * .56), (c - 3, s * .96), (s * .08, s * .74)],
+              [(s * .92, s * .34), (c + 3, s * .56), (c + 3, s * .96), (s * .92, s * .74)]):
+        d.polygon(p, fill=(255, 255, 255), outline=INK)
+    return im
+
+
+def hackthebox_badge(cv):
+    """Lime die-cut sticker that says, plainly, these are Hack The Box stats."""
+    bw, bh = 262, 78   # small and kept above the red block so the swan stays the hero
+    b = Image.new("RGBA", (bw, bh), (0, 0, 0, 0))
+    d = ImageDraw.Draw(b)
+    d.rounded_rectangle([0, 0, bw - 1, bh - 1], 14, fill=LIME, outline=INK, width=3)
+    b.alpha_composite(_cube(50), (12, 14))
+    d.text((74, 41), "HACK THE BOX", font=font("anton", 32), fill=INK, anchor="ls")
+    d.text((76, 65), "PROFILE  STATS", font=font("cour", 16), fill=INK, anchor="ls")
+    st = with_edge(b, b.getchannel("A"), 5).rotate(-2, Image.BICUBIC, expand=True)
+    shadowed_paste(cv, st, 108, 8, (4, 6, 4, 110))
+
+
+def caption(cv, cx):
+    """HTB badge top-left, and a 'GLOBAL RANK' paper tag stuck under the rank number (centred on cx)."""
+    hackthebox_badge(cv)
+    s, f, track, pad = "GLOBAL RANK", font("cour", 24), 5, (20, 8)
+    w, h = int(tw(s, f, track) + pad[0] * 2), 24 + pad[1] * 2
+    t = Image.new("RGBA", (w, h), CREAM + (255,))
+    draw_text(ImageDraw.Draw(t), (pad[0], h - pad[1] - 24 * 0.22), s, f, INK, track)
+    t.putalpha(rough_mask(t.getchannel("A"), 1.2, 7))
+    t = t.rotate(-1.5, Image.BICUBIC, expand=True)
+    shadowed_paste(cv, t, int(cx - t.width / 2), 507, (4, 6, 4, 110))
 
 
 def label(cv, x, y, s, size, col, track=4):
@@ -284,6 +315,7 @@ def big_number(cv, rank, x, base, size, maxw):
         l = Image.new("RGBA", cv.size, c + (255,))
         l.putalpha(m)
         cv.alpha_composite(l)
+    return x + (f.getlength("#") + size * 0.03 + tw(num, f)) / 2   # horizontal centre of the number
 
 
 def _row_tiles(r, num, word, size):
@@ -338,16 +370,14 @@ def render(d):
     ImageDraw.Draw(cv).rectangle([110, 104, 420, 504], fill=RED)       # red block behind the swan
     place(cv, sprite("swan"), 250, 296, -2, w=330, shadow=False)
     place(cv, sprite("elemnt"), 1130, 100, -10, h=190, shadow=False)
-    big_number(cv, d["ranking"], NUM_X, NUM_BASE, NUM_SIZE, NUM_MAXW)
+    num_cx = big_number(cv, d["ranking"], NUM_X, NUM_BASE, NUM_SIZE, NUM_MAXW)
     place(cv, sprite("orange"), 1430, 112, 3, w=380, outline=5)
     place(cv, sprite("bats"), 1880, 285, 3, h=530, outline=4, ocolor=CREAM, sh=(10, 14, 14, 160))
     rows = [(str(d[k][0]), w, f"/ {d[k][1]}") for k, w in
             (("machines", "MACHINES"), ("challenges", "CHALLENGES"), ("sherlocks", "SHERLOCKS"))]
     stat_rows(cv, rows, ROW_X, ROW_Y, ROW_GAP, ROW_MAXW)
     name_stickers(cv, d["name"])
-    caption(cv)
-    stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
-    label(cv, ROW_X, 548, f"SYNCED {stamp}", 18, MUTED, 4)
+    caption(cv, num_cx)
     return grain(cv, 14)
 
 
